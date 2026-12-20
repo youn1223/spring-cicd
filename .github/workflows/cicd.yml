@@ -98,7 +98,7 @@ jobs:
             # 4) 도서 관리 서비스 : 이미지 이름을 넣어서 적용
             sed "s|IMAGE_PLACEHOLDER|$IMAGE|g" k8s_yaml/03-book.yaml | kubectl apply -f -
 
-            # 5) Ingress
+            # 5) Ingress  
             kubectl apply -f k8s_yaml/04-ingress.yaml
 
             # 6) 새 Pod가 모두 준비될 때까지 기다림

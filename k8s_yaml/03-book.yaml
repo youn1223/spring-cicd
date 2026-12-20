@@ -7,8 +7,8 @@ metadata:
   labels:
     app: book
 spec:
-  replicas: 1
-  selector:
+  replicas: 3
+  selector:  ####
     matchLabels:
       app: book
   template:
