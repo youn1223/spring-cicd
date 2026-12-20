@@ -68,7 +68,7 @@ public class BookController {
         System.out.println("bookService:" + bookService); // BookService 객체 생성은 언제되지? @Service에서 되는건가?
         List<Book> bookList = bookService.findByOrderByNoDesc();
         model.addAttribute("bookList", bookList);
-        return "/book/select";
+        return "book/select";
     }*/
 
 
@@ -115,7 +115,7 @@ public class BookController {
 //        model.addAttribute("getTotalElementsCount", bookList.getTotalElements());
 //        model.addAttribute("bookgetNumber", bookList.getNumber()); // bookList안에 getNumber정보가 담겨있으니까 이줄은 굳이 안넘겨도 된다.
 
-        return "/book/select"; // 해당 위치에 파일이 없으면 이런 에러 발생함 => template might not exist or might not be accessible by any of the configured Template Resolvers
+        return "book/select"; // 해당 위치에 파일이 없으면 이런 에러 발생함 => template might not exist or might not be accessible by any of the configured Template Resolvers
     }
 
 
@@ -124,7 +124,7 @@ public class BookController {
 //        위의 @ModelAttribute("bookBean") BkBean bkBean 이줄 대신 아랫줄 가능
         //model.addAttribute("bookBean",new BkBean());
 //        어떤 방식으로든 넘겨줘야 한다. 생략하면 'bookstore' cannot be found on null 에러 발생
-        return "/book/insert";
+        return "book/insert";
     }
 
     @PostMapping(value = "book/insert")
@@ -136,7 +136,7 @@ public class BookController {
         String result = "redirect:/";
         if (bindingResult.hasErrors()) {
             //model.addAttribute("bookBean",bookBean); // 이줄 생략 가능
-            return  "/book/insert";
+            return  "book/insert";
         }
 
         System.out.println("book/insert post요청1 : "+ bookBean.getNo()); // 0
