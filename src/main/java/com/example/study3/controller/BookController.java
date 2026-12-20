@@ -149,7 +149,7 @@ public class BookController {
 //        bookService.saveBook2(bookBean);
 
         System.out.println("book/insert post요청2 : "+ bookBean.getNo()); // 0 => 여기도 삽입된 레코드의 번호를 가져온게 아니니까 0이다.
-        return result;
+        return result;  //
     }
 
     /*
