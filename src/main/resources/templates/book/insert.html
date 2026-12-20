@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"  xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{common/mylayout}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+
+<th:block layout:fragment="css"> <!--이 줄 없으면 빨간색으로 안나온다. mylayout.html에  <th:block layout:fragment="css"></th:block> 이 줄 없어도 빨간색으로 안나오고 페이지 소스보기에도 안나온다. 모두 잘 넣고 페이지 소스보기에 아래 style 코드가 잘 나오는지 확인하자-->
+    <style>
+        .fieldError{
+            color : red;
+            font-size:11pt;
+        }
+    </style>
+</th:block>
+
+<th:block layout:fragment="script">
+    <script th:inline = "javascript"> <!--th:inline = "javascript" 이 코드 없이 script만 쓰면 체크박스 체크 안된다.-->
+        $(document).ready(function(){
+            //alert('2'); // 잘 뜬다.
+            var bookstoreString = [[${bookBean.bookstore}]];
+            console.log('bookstoreString:' + bookstoreString); // 이건 왜 안뜰까?
+            //alert('bookstoreString:'+ bookstoreString); // 잘 뜬다.
+
+            var bookstoreList = $('input[name=bookstore]');
+            bookstoreList.each(function(){
+                var curr = $(this).val();
+                var result = bookstoreString.indexOf(curr);
+                console.log(curr +":"+result);
+                if(result != -1){
+                    $(this).attr('checked',true);
+                }
+            });
+        });
+
+    </script>
+</th:block>
+<body>
+<div class="content" layout:fragment="content">
+    <h2>도서 등록<span th:text="${bookBean.bookstore}"></span></h2>
+    <form name="myform" method="post" action="/book/insert" th:object="${bookBean}"> <!-- 이줄 없으면 form이 안뜬다.-->
+        <div class="form-group">
+            <b>제목</b>
+            <input type="text" class="form-control" th:field="${bookBean.title}" placeholder="제목을 입력하세요" > <!--getter 없으면 에러-->
+            <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="fieldError"></p>
+           <!-- class="form-control" 있으면 제목 입력칸이 각각 한줄로 나오고
+            class="form-control" 없으면 제목과 입력칸이 한줄에 다 나온다.-->
+        </div>
+        <div class="form-group">
+            <b>저자</b>
+            <input type="text" class="form-control" th:field="${bookBean.author}" placeholder="저자를 입력하세요" >
+            <p th:if="${#fields.hasErrors('author')}" th:errors="*{author}" class="fieldError"></p>
+        </div>
+        <div class="form-group">
+            <b>출판사</b>
+            <input type="text" class="form-control" th:field="${bookBean.publisher}"  placeholder="출판사를 입력하세요" >
+            <p th:if="${#fields.hasErrors('publisher')}" th:errors="*{publisher}" class="fieldError"></p>
+        </div>
+        <div class="form-group">
+            <b>가격</b>
+            <input type="text" class="form-control" th:field="${bookBean.price}" placeholder="가격을 입력하세요" name="price" >
+            <p th:if="${#fields.hasErrors('price')}" th:errors="*{price}" class="fieldError"></p>
+        </div>
+        <div class="form-group">
+            <b>입고일</b>
+            <input type="date" class="form-control" th:field="${bookBean.buy}" >
+            <p th:if="${#fields.hasErrors('buy')}" th:errors="*{buy}" class="fieldError"></p>
+        </div>
+        <div class="form-group">
+            <b>배송비</b>
+            <div class="form-control">
+                <div class="form-check-inline" > <!--이줄 없으면 체크박스가 밖으로 나간다. -->
+                    <input type="radio" class="form-check-input" th:field="${bookBean.kind}" value="유료">유료
+                    <input type="radio" class="form-check-input" th:field="${bookBean.kind}" value="무료">무료
+                </div>
+            </div>
+            <p th:if="${#fields.hasErrors('kind')}" th:errors="*{kind}" class="fieldError"></p>
+        </div>
+
+        <!--아래 서점 체크는 저 위의 javascript 코드가 있어야 체크된다.-->
+        <div class="form-group">
+            <b>구입가능 서점</b>
+            <div class="form-control">
+                <div class="form-check-inline"> <!--이줄 없으면 체크박스가 밖으로 나간다. -->
+                    <!--movie는 안써도 잘 되는데,
+                    왜 여기 book은 아래 th:field="${bookBean.bookstore}"를 안쓰면
+                    유효성검사 오류나서 다시 폼으로 돌아올 때 이전에 선택한것이 폼에 안나타날까?-->
+
+                    <input type="checkbox" class="form-check-input" th:field="${bookBean.bookstore}" value="교보문고">교보문고
+                    <!--페이지 소스보기에 2줄이 나온다 =>  <input type="checkbox" class="form-check-input" value="교보문고" id="bookstore1" name="bookstore">
+                                                        <input type="hidden" name="_bookstore" value="on"/>교보문고
+                                                           check했는데도 checked 속성이 생기지 않는다.
+                                    -->
+
+                    &nbsp
+                    <input type="checkbox" class="form-check-input" th:field="${bookBean.bookstore}" value="알라딘">알라딘
+                    &nbsp
+                    <input type="checkbox" class="form-check-input" th:field="${bookBean.bookstore}" value="yes24">yes24
+                    &nbsp
+                    <input type="checkbox" class="form-check-input" th:field="${bookBean.bookstore}" value="인터파크">인터파크
+                </div>
+            </div>
+            <p th:if="${#fields.hasErrors('bookstore')}" th:errors="*{bookstore}" class="fieldError"></p>
+        </div>
+        <div class="form-group">
+            <b>보유수량</b>
+            <select class="form-control" th:field="${bookBean.count}">
+                <option value="">--- 선택해주세요</option>
+                <!--
+                Bean의 count를 int로 하면 <option~에서 에러난다
+                count를 int로 했으면 <option value="0">으로 하던가
+                Bean의 count를 Integer로 하면 value="0" 안넣어도 잘되는것 같다. 확인하기
+                -->
+                <option th:each="idx : ${#numbers.sequence(1,10)}" th:value="${idx}" th:text="${idx}"></option>
+                <!--윗줄대신 아랫줄은 안됨-->
+                <!--<option th:each="idx : ${#numbers.sequence(1,10)}" th:field="${idx}" th:text="${idx}"></option>-->
+            </select>
+            <p th:if="${#fields.hasErrors('count')}" th:errors="*{count}" class="fieldError"></p>
+        </div>
+        <button type="submit" class="btn btn-primary">글 등록</button>
+        <button type="reset" class="btn btn-primary">취소</button>
+    </form>
+</div>
+
+</body>
+</html>

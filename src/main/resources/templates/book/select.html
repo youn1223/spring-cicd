@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{common/mylayout}"> <!--Thymeleaf 3 버전에서는 이렇게 한다.-->
+
+<!--
+결국은
+@GetMapping(value = {"/", "blist"}) 요청에 따라
+return "/book/select" select.html로 이동해도
+결국은
+layout:decorate="~{common/mylayout}"
+common/mylayout.html이 실행되는건가
+네, 정확하게 이해하셨습니다!
+실제로 브라우저에 그려지는 최종 결과물은 mylayout.html을 바탕으로 완성된 페이지가 됩니다.
+-->
+
+<!--아래 th:block이 없어도 기본 실행은 잘된다.-->
+<th:block layout:fragment="script">
+    <script>
+
+        function deleteConfirm(){
+            var answer = confirm("데이터를 삭제할까요?");
+            return answer ? true : false; // 아랫줄로 하면 취소 클릭해야 삭제된다.
+            //return answer ? false : true;
+        }
+
+        function checkDelete(){
+            alert("1");
+            var rowcheck = document.getElementsByName("row");
+            var flag = false;
+
+            for(i=0;i<rowcheck.length;i++){
+                if(rowcheck[i].checked){
+                    flag = true;
+                    //  break;
+                }
+            }
+
+            if(!flag){
+                alert('삭제할 도서를 한개 이상 선택하세요.');
+            }else{
+                var con = confirm("정말 삭제하시겠습니까?");
+                if(con == false){
+                    alert('삭제 작업이 취소되었습니다.');
+                    return false;
+                }
+                document.myform.submit();
+            }
+        }
+
+        function allchk(){
+            alert('allchk2');
+            var checkList = document.getElementsByName("row");
+            var is_checked = document.getElementById("all").checked;
+            alert("is_checked:" + is_checked);
+
+            for(i=0;i<checkList.length;i++){
+                if(is_checked){
+                    //$('input[name="row"]').prop('checked',true);
+                    //$('input[name="row"]').checked = true; // 이줄은 안됨
+                    checkList[i].checked = true;
+                }else{
+                    //$('input[name="row"]').prop('checked',false);
+                    //$('input[name="row"]').checked = false; // 이줄은 안됨
+                    checkList[i].checked = false;
+                }
+            }
+
+        }
+    </script>
+</th:block>
+
+<div class="content" layout:fragment="content">
+    <h2>도서 목록 페이지(전체: [[${totalCount}]]/ 검색 : [[${getTotalElementsCount}]])</h2>
+    <h2>도서 목록 페이지(전체: [[${bookList.totalElements}]]/ 검색 : [[${bookList.numberOfElements}]])</h2>
+<!--    검색된 레코드수 말고 전체 레코드 수 구한는것은 bookList에는 없으니까 별도로 챙겨와야 한다.-->
+
+    <!--여기부터 추가-->
+   <form th:action="@{/blist}" method="get" class="form-inline mb-3 justify-content-center">
+        <div class="form-group mx-sm-3 mb-2">
+            <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="제목 또는 저자로 검색" />
+        </div>
+        <button type="submit" class="btn btn-primary mb-2">검색</button>
+    </form>
+    <!--여기까지 추가-->
+    <form name="myform" action="/book/checkDelete" method="post">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>
+                    <input type="checkbox" id="all" onclick="allchk()"> 번호
+                </th>
+                <th>제목</th>
+                <th>저자</th>
+                <th>출판사</th>
+                <th>가격</th>
+                <th>입고일</th>
+                <th>배송비</th>
+                <th>구입 가능 서점</th>
+                <th>보유수량</th>
+                <th>수정</th>
+                <th>삭제</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="book:${bookList}">
+                <td>
+                    <!--<input type="checkbox" name="row" th:value="${book.no}" th:text="${book.no}">-->
+                    <!--윗줄로 하면 체크박스와 번호가 너무 붙어 나오니가 아래처럼 하는게 낫겠다.-->
+                    <input type="checkbox" name="row" th:value="${book.no}">&nbsp;&nbsp;&nbsp; <!--th:value를 그냥 value로 하면 에러남, th:each로 반복중이어서 그런가? -->
+                    <label th:text="${book.no}"> </label>
+                </td>
+                <td>
+                    <!--<a th:href="@{/book/detail(no=${book.no})}"  th:text="${book.title}"></a>--> <!--잘됨-->
+                    <!--<a th:href="@{|/book/detail/${book.no}|}" th:text="${book.title}" ></a>-->  <!--잘됨-->
+                    <!--|...| 기호를 사용하는 이유
+                    Thymeleaf에서는 복잡한 URL 문자열 안에 변수 (${...}) 를 직접 넣고 싶을 때,
+                    @{...} 표현식 안에서 |...| 기호를 사용하여 URI 전체를 템플릿으로 묶는 것입니다.-->
+                    <!--<a th:href="@{|/book/detail/${book.no}?page=${page}&size=${size}&keyword=${keyword}|}" th:text="${book.title}"></a>--> <!--잘됨-->
+
+                    <a th:href="@{/book/detail(no=${book.no}, page=${page}, size=${size}, keyword=${keyword})}" th:text="${book.title}"></a> <!--잘됨-->
+                </td>
+                <td th:text="${book.author}"></td>
+                <td th:text="${book.publisher}"></td>
+                <td th:text="${book.price}"></td>
+                <td th:text="${book.buy}"></td>
+                <td th:text="${book.kind}"></td>
+                <td th:text="${book.bookstore}"></td>
+                <td th:text="${book.count}"></td>
+                <td>
+                    <!--<a th:href="@{'/book/update/' + ${book.no}}">수정</a>--> <!--잘됨, 무조건 1페이지로 돌아감-->
+                    <!--http://localhost:9292/book/update/1-->
+
+                     <!--<a th:href="@{|/book/update/${book.no}?page=${page}&size=${size}&keyword=${keyword}|}">수정</a>안됨-->
+                    <!--<a th:href="@{/book/update(no=${book.no}, page=${page}, size=${size}, keyword=${keyword})}">수정</a>--> <!--잘됨-->
+                    <!--<a th:href="@{'/book/update/' + ${book.no} + '/' + ${page} + '/' + ${size} + '/' + (${keyword} != null ? ${keyword} : '')}">수정</a>--> <!--잘됨-->
+                   <!-- <div th:with="encodedKeyword=${keyword} != null ? ${keyword} : ''">
+                        <a th:href="@{'/book/update/' + ${book.no} + '/' + ${page} + '/' + ${size} + '/' + ${encodedKeyword}}">수정</a>
+                    </div>-->
+
+                  <!-- <a th:href="@{'/book/update/' + ${book.no} + '/' + ${page} + '/' + ${size} + (keyword != null ? '?keyword=' + ${keyword} : '')}">
+                        수정
+                    </a>--><!--안됨-->
+                    <div th:if="${keyword != null}">
+                        <a th:href="@{'/book/update/' + ${book.no} + '/' + ${page} + '/' + ${size} + '?keyword=' + ${keyword}}">수정</a>
+                    </div>
+
+                    <!--아래 부분은 생략 가능-->
+                    <div th:if="${keyword == null}">
+                        <a th:href="@{'/book/update/' + ${book.no} + '/' + ${page} + '/' + ${size}}">수정</a>
+                    </div>
+
+
+                   <!-- <a th:href="@{'/book/update/' + ${book.no}}">수정</a>-->
+                </td>
+                <td>
+                    <!--<a th:href="@{/book/delete(no = ${book.no})}" th:text="삭제" onclick="return deleteConfirm()"></a>--> <!--가능-->
+                    <!--<a th:href="@{'/book/delete/' + ${book.no}}" th:text="삭제" onclick="return deleteConfirm()"></a>--> <!--가능-->
+                    <!--<a th:href="@{/book/delete1(no = ${book.no} + '&' + bookgetNumber = ${bookgetNumber})}" th:text="삭제" onclick="return deleteConfirm()"></a>--><!--에러남-->
+                    <!-- <a th:href="@{'/book/delete2/' + ${book.no}+'?bookgetNumber='+${bookgetNumber}}" th:text="삭제" onclick="return deleteConfirm()"></a>--> <!--에러남, 컨트롤러에서 받아주질 못함-->
+                    <a th:href="@{/book/delete(no = ${book.no}, page=${page}, size=${size}, keyword=${keyword})}" th:text="삭제" onclick="return deleteConfirm()"></a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div style="text-align:center;">
+            <button type="button" class="btn btn-primary" onclick="location.href='/book/insert'">추가</button>
+            <!--th:onclick="|location.href='@{book/insert}'|" 도 잘됨 , 양끝에 | 세로막대 꼭 넣어야 하나? -->
+            &nbsp;&nbsp;
+            <button type="button" class="btn btn-danger" onclick="checkDelete()">선택항목 삭제</button>
+        </div>
+    </form>
+
+    <!--아래는 페이지 설정 추가-->
+    <br/>
+    <!-- bookList.totalPages > 0 일 때만 페이지네이션 출력 , 레코드가 없을 때 페이지 번호가 Previous 1 0 Next 이렇게 나오는 문제 해결하는 방법
+    레코드가 없으면 페이지 번호 자체가 안나오고, 레코드가 1개라도 있어야 페이지번호가 나온다.-->
+    <div th:if="${bookList.totalPages > 0}"> <!--이줄 추가함-->
+    <nav>
+        <ul class="pagination justify-content-center">  <!--justify-content-center : 가운데 정렬-->
+
+           <!-- th:classappend
+            조건에 따라 HTML 요소에 CSS 클래스를 동적으로 추가할 때 사용하는 Thymeleaf(타임리프)의 아주 유용한 속성입니다.
+            기존의 th:class는 클래스 값을 아예 '대체'해버리지만,
+            th:classappend는 기존에 적혀 있는 클래스 뒤에 새로운 클래스를 슬쩍 덧붙여주는 역할을 합니다.
+
+            <button class="btn" th:classappend="${isActive} ? 'active'">클릭</button>
+            결과 (isActive가 true일 때): <button class="btn active">
+            결과 (isActive가 false일 때): <button class="btn">
+-->
+
+            <li class="page-item" th:classappend="${bookList.hasPrevious()} ? '' : 'disabled'">
+                <a class="page-link" th:href="@{/blist(page=${bookList.number - 1}, size=${bookList.size}, keyword=${keyword})}">Previous</a>
+                <!--bookList.number를 bookgetNumber로 해도 되겠다.-->
+                <!--class="page-link" : 각 페이지번호, Previous, Next에 테두리가 생긴다.-->
+            </li>
+
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, bookList.totalPages - 1)}" th:classappend="${i == bookList.number} ? 'active'">
+              <!--
+              th:classappend => 기존 class에 동적으로 class 값을 추가한다.
+              현재 보고있는 페이지번호(지금은 3페이지를 보고 있는데 아래 url보니까 page=2라고 나온다.) 에 active class 속성이 주어진다. active class 속성은 배경을 파랗게 만드는 기능을 갖고 있나보다.
+            <li class="page-item active">
+                <a class="page-link" href="/blist?page=2&amp;size=3&amp;keyword=">3</a>
+            </li>
+              -->
+                <a class="page-link" th:href="@{/blist(page=${i}, size=${bookList.size}, keyword=${keyword})}" th:text="${i + 1}">1</a> <!-- 1 굳이 안써도 된다.-->
+            </li>
+
+            <li class="page-item" th:classappend="${bookList.hasNext()} ? '' : 'disabled'">
+                <a class="page-link" th:href="@{/blist(page=${bookList.number + 1}, size=${bookList.size}, keyword=${keyword})}">Next</a>
+            </li>
+
+        </ul>
+    </nav>
+    </div>
+</div>
+</html>

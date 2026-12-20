@@ -1,0 +1,14 @@
+# Oracle 최초 기동(빈 데이터) 때 1회 실행되는 초기화 SQL
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oracle-initdb
+  namespace: book
+data:
+  01-init.sql: |
+    ALTER SESSION SET CONTAINER = XEPDB1;
+
+    CREATE USER sqlid IDENTIFIED BY sqlpw
+        DEFAULT TABLESPACE users
+        QUOTA UNLIMITED ON users;
+    GRANT CONNECT, RESOURCE TO sqlid;

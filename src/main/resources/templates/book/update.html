@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{common/mylayout}">
+
+<th:block layout:fragment="script">
+    <script th:inline = "javascript">
+        $(document).ready(function(){ // common/mylayout에 js 설정있다.
+            alert('2'); // 잘 뜬다.
+            var bookstoreString = [[${bookBean.bookstore}]]; // 전에 등록한 서점
+            console.log('bookstoreString:' + bookstoreString); // 이건 왜 안뜰까? 웹브라우저 콘솔창에 잘 뜬다.
+            alert('bookstoreString:'+ bookstoreString); // 잘 뜬다.
+
+            var bookstoreList = $('input[name=bookstore]');
+            alert("bookstoreList:"+bookstoreList);
+            bookstoreList.each(function(){
+                var curr = $(this).val();
+                var result = bookstoreString.indexOf(curr); // 알라딘,인터파크
+                console.log(curr +":"+result);
+                alert(curr +":"+result);
+
+                if(result != -1){
+                    $(this).attr('checked',true);
+                }
+            });
+        });
+    </script>
+</th:block>
+<th:block layout:fragment="css">
+    <style>
+        .fieldError{
+            color : red;
+            font-size:11pt;
+        }
+    </style>
+</th:block>
+
+<div class="content" layout:fragment="content">
+    <h2>도서 수정([[${page}]] / [[${size}]] / [[${keyword}]])</h2>
+    <form name="myform" method="post" action="/book/update" th:object="${bookBean}">
+        <input type = "hidden" name = "no" th:value = "*{no}"> <!--이줄 없으면 no(primary key)가 /book/update 요청처리하는 곳으로 no값이 null로 넘어가니까 insert가 된다. 이줄 있으면 내용에 변화가 없어도 update가 된다.-->
+        <!--<input type="hidden" class="form-control" th:field="${bookBean.no}">--> <!--이줄도 가능-->
+        <input type = "hidden" name = "page" th:value = "${page}">
+        <input type = "hidden" name = "size" th:value = "${size}">
+        <input type = "hidden" name = "keyword" th:value = "${keyword}">
+        <div class="form-group">
+            <b>제목</b>
+            <input type="text" class="form-control" th:field="${bookBean.title}" placeholder="제목을 입력하세요" >
+            <!--페이지 소스보기 => <input type="text" class="form-control" placeholder="제목을 입력하세요" id="title" name="title" value="5" >-->
+            <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="fieldError"></p>
+        </div>
+        <div class="form-group">
+            <b>저자</b>
+            <input type="text" class="form-control" th:field="${bookBean.author}" placeholder="저자를 입력하세요" >
+            <p th:if="${#fields.hasErrors('author')}" th:errors="*{author}" class="fieldError"></p>
+        </div>
+        <div class="form-group">
+            <b>출판사</b>
+            <input type="text" class="form-control" th:field="${bookBean.publisher}"  placeholder="출판사를 입력하세요" >
+            <p th:if="${#fields.hasErrors('publisher')}" th:errors="*{publisher}" class="fieldError"></p>
+        </div>
+        <div class="form-group">
+            <b>가격</b>
+            <input type="text" class="form-control" th:field="${bookBean.price}" placeholder="가격을 입력하세요" name="price" >
+            <p th:if="${#fields.hasErrors('price')}" th:errors="*{price}" class="fieldError"></p>
+        </div>
+        <div class="form-group">
+            <b>입고일</b>
+            <input type="date" class="form-control" th:field="${bookBean.buy}" >
+            <p th:if="${#fields.hasErrors('buy')}" th:errors="*{buy}" class="fieldError"></p>
+        </div>
+        <!--
+        <div class="form-group">
+            <b>배송비</b>
+            <div class="form-control">
+                <div class="form-check-inline" >
+                    <input type="radio" class="form-check-input" th:field="${bookBean.kind}" value="유료">유료
+                    <input type="radio" class="form-check-input" th:field="${bookBean.kind}" value="무료">무료
+                </div>
+            </div>
+            <p th:if="${#fields.hasErrors('kind')}" th:errors="*{kind}" class="fieldError"></p>
+        </div>
+        -->
+        <div class="form-group">
+            <b>배송비</b>
+            <div class="form-control">
+
+                <div class="form-check-inline" th:each="kind : ${kindArr}">
+                    <input type="radio"  th:id="${kind}" class="form-check-input" name="kind" th:value="${kind}" th:text="${kind}" th:field="${bookBean.kind}">
+                    <!-- 페이지 소스보기 =>
+                     <input type="radio"  id="유료" class="form-check-input" name="kind" value="유료" checked="checked">유료</input> 체크된 부분은 자동으로 checked 속성이 주어진다.
+                    th:id name th:value 가 모두 없으면 화면에 배송비부터 안나오고 페이지소스보기는 아예 하나도 안나온다.
+                    th:id 작성 안했을 때 페이지 소스보기 => <input type="radio"  class="form-check-input" name="kind" value="유료" id="kind1">유료</input> id가 다르다.
+                    name 작성 안했을 때 페이지 소스보기 =><input type="radio"  id="유료" class="form-check-input"  value="유료" name="kind">유료</input> 다른점이 없다.
+                    th:value 작성 안했을 때 화면에 배송비부터 안나오고 페이지소스보기는 아예 하나도 안나온다.
+                    th:text 작성 안했을 때 체크는 되는데 유료, 무료 글자가 안나온다.
+
+                    저 위의 제목 자리는 th:field를 안써도 id, name, value가 나오는데 radio 타입은 다른가보다.
+                    th:field가 없으면 <input type="radio"  id="유료" class="form-check-input" name="kind" value="유료" >유료</input> check했어도 checked 속성이 생기지 않는다.
+                    th:field에는 if문으로 유료인지 무료인지 비교하는 코드가 포함되어 있는것 같다.
+                    결론 : 비교하기 위해 th:field필요함, id와 name은 생략 가능, value는 꼭 쓰기
+                    th:id는 id로 써도 잘된다.
+                    th:value를 value로 하면 check가 안된다.
+                    th:text를 text로 하면 check는 되는데 유료, 무료 글자가 안나온다.
+                    name은 th:name도 가능
+                    th:field를 field로 하면 check가 안된다.
+                    -->
+                    <!--th:checked="${kind == bookBean.kind}"-->
+                    </label>
+                </div>
+            </div>
+            <p th:if="${#fields.hasErrors('kind')}" th:errors="*{kind}" class="fieldError"></p>
+        </div>
+        <!--
+        <div class="form-group">
+            <b>구입가능 서점</b>
+            <div class="form-control">
+                <div class="form-check-inline">
+                    <input type="checkbox" class="form-check-input" th:field="${bookBean.bookstore}" value="교보문고">교보문고
+                    &nbsp
+                    <input type="checkbox" class="form-check-input" th:field="${bookBean.bookstore}" value="알라딘">알라딘
+                    &nbsp
+                    <input type="checkbox" class="form-check-input" th:field="${bookBean.bookstore}" value="yes24">yes24
+                    &nbsp
+                    <input type="checkbox" class="form-check-input" th:field="${bookBean.bookstore}" value="인터파크">인터파크
+                </div>
+            </div>
+            <p th:if="${#fields.hasErrors('bookstore')}" th:errors="*{bookstore}" class="fieldError"></p>
+        </div>
+        -->
+
+        <!-- 저 위의 script 코드가 없어도 체크박스가 잘 뜨나? => 아니~
+             radio는 script 코드가 없어도 되는데 체크박스는 script 코드가 있어야 제대로 체크된다. 체크박스의 특징인가보다. -->
+
+        <div class="form-group">
+            <b>구입가능 서점</b>
+            <div class="form-control">
+                <div class="form-check-inline">
+                    <span th:each = "store : ${bookstoreArr}">
+                    <input type="checkbox" class="form-check-input" th:field="${bookBean.bookstore}" th:value="${store}" th:text = "${store}">
+                    <!--페이지 소스보기하면 2줄로 나온다. =>  <input type="checkbox" class="form-check-input" value="교보문고" id="bookstore1" name="bookstore">
+                                                        <input type="hidden" name="_bookstore" value="on"/>교보문고</input>-->
+                        <span th:if = "${!storeStat.last}">&nbsp</span>
+                    </span>
+                </div>
+            </div>
+            <p th:if="${#fields.hasErrors('bookstore')}" th:errors="*{bookstore}" class="fieldError"></p>
+        </div>
+
+        <div class="form-group">
+            <b>보유수량</b>
+            <select class="form-control" th:field="${bookBean.count}"> <!--th:field="${bookBean.count}" 이 코드로 이전에 선택한 수량을 수정 form에 나타나게 한다.-->
+                <option value="">--- 선택해주세요</option>
+                <option th:each="idx : ${#numbers.sequence(1,10)}" th:value="${idx}" th:text="${idx}"></option>
+            </select>
+            <p th:if="${#fields.hasErrors('count')}" th:errors="*{count}" class="fieldError"></p>
+        </div>
+        <button type="submit" class="btn btn-primary">도서 수정</button>
+    </form>
+</div>
+</html>

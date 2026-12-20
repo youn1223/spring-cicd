@@ -1,0 +1,51 @@
+-- 기존 시퀀스가 있다면 삭제 (선택 사항)
+-- DROP SEQUENCE BOOK_SEQ;
+
+-- BOOK 테이블의 기본 키 자동 증가 시퀀스 생성
+CREATE SEQUENCE BOOK_SEQ
+    START WITH 1
+    INCREMENT BY 1
+    MINVALUE 1
+    NOCACHE
+    NOCYCLE;
+
+-- 기존 데이터 삭제 (필요한 경우에만 실행)
+-- DELETE FROM BOOK;
+-- COMMIT;
+
+-- 도서 샘플 데이터 입력
+-- 도서 샘플 데이터 입력
+INSERT INTO BOOK (NO, TITLE, AUTHOR, PUBLISHER, PRICE, BUY, KIND, BOOKSTORE, COUNT)
+VALUES (BOOK_SEQ.NEXTVAL, '자바의 정석', '남궁성', '도우출판', 30000, '온라인', 'IT', '교보문고', 10);
+
+INSERT INTO BOOK (NO, TITLE, AUTHOR, PUBLISHER, PRICE, BUY, KIND, BOOKSTORE, COUNT)
+VALUES (BOOK_SEQ.NEXTVAL, '이것이 자바다', '신용권', '한빛미디어', 35000, '온라인', 'IT', 'YES24', 15);
+
+INSERT INTO BOOK (NO, TITLE, AUTHOR, PUBLISHER, PRICE, BUY, KIND, BOOKSTORE, COUNT)
+VALUES (BOOK_SEQ.NEXTVAL, '혼자 공부하는 파이썬', '윤인성', '한빛미디어', 22000, '온라인', 'IT', '알라딘', 8);
+
+INSERT INTO BOOK (NO, TITLE, AUTHOR, PUBLISHER, PRICE, BUY, KIND, BOOKSTORE, COUNT)
+VALUES (BOOK_SEQ.NEXTVAL, 'Do it! HTML+CSS+자바스크립트', '고경희', '이지스퍼블리싱', 25000, '온라인', '웹개발', '교보문고', 12);
+
+INSERT INTO BOOK (NO, TITLE, AUTHOR, PUBLISHER, PRICE, BUY, KIND, BOOKSTORE, COUNT)
+VALUES (BOOK_SEQ.NEXTVAL, '스프링 부트 3 백엔드 개발자 되기', '신선영', '골든래빗', 32000, '온라인', '웹개발', 'YES24', 7);
+
+INSERT INTO BOOK (NO, TITLE, AUTHOR, PUBLISHER, PRICE, BUY, KIND, BOOKSTORE, COUNT)
+VALUES (BOOK_SEQ.NEXTVAL, '데이터베이스 첫걸음', '미크', '한빛미디어', 24000, '온라인', '데이터베이스', '알라딘', 5);
+
+INSERT INTO BOOK (NO, TITLE, AUTHOR, PUBLISHER, PRICE, BUY, KIND, BOOKSTORE, COUNT)
+VALUES (BOOK_SEQ.NEXTVAL, '모두의 딥러닝', '조태호', '길벗', 28000, '온라인', '인공지능', '교보문고', 9);
+
+INSERT INTO BOOK (NO, TITLE, AUTHOR, PUBLISHER, PRICE, BUY, KIND, BOOKSTORE, COUNT)
+VALUES (BOOK_SEQ.NEXTVAL, '리액트를 다루는 기술', '김민준', '길벗', 36000, '온라인', '웹개발', 'YES24', 6);
+
+INSERT INTO BOOK (NO, TITLE, AUTHOR, PUBLISHER, PRICE, BUY, KIND, BOOKSTORE, COUNT)
+VALUES (BOOK_SEQ.NEXTVAL, '클린 코드', '로버트 C. 마틴', '인사이트', 33000, '온라인', 'IT', '알라딘', 4);
+
+INSERT INTO BOOK (NO, TITLE, AUTHOR, PUBLISHER, PRICE, BUY, KIND, BOOKSTORE, COUNT)
+VALUES (BOOK_SEQ.NEXTVAL, '이펙티브 자바', '조슈아 블로크', '인사이트', 38000, '온라인', 'IT', '교보문고', 11);
+
+COMMIT;
+
+-- 입력 결과 확인
+SELECT * FROM BOOK ORDER BY NO;

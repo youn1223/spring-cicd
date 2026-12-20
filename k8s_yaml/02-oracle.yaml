@@ -1,0 +1,82 @@
+# Oracle Database 21c XE : PVC + Deployment(1개) + Service
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: oracle-pvc
+  namespace: book
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oracle
+  namespace: book
+  labels:
+    app: oracle
+spec:
+  replicas: 1                  # DB는 반드시 1개
+  strategy:
+    type: Recreate             # PVC(RWO) 동시 사용 방지
+  selector:
+    matchLabels:
+      app: oracle
+  template:
+    metadata:
+      labels:
+        app: oracle
+    spec:
+      securityContext:
+        fsGroup: 54321         # oracle 사용자 그룹 (데이터 폴더 쓰기 권한)
+      containers:
+        - name: oracle
+          image: gvenzl/oracle-xe:21-slim
+          env:
+            - name: ORACLE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: oracle-secret
+                  key: ORACLE_PASSWORD
+            - name: TZ
+              value: Asia/Seoul
+          ports:
+            - containerPort: 1521
+          readinessProbe:
+            exec:
+              command: ["healthcheck.sh"]
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            failureThreshold: 30
+          resources:
+            requests:
+              cpu: 500m
+              memory: 2Gi
+            limits:
+              memory: 3Gi
+          volumeMounts:
+            - name: oracle-data
+              mountPath: /opt/oracle/oradata
+            - name: initdb
+              mountPath: /container-entrypoint-initdb.d
+      volumes:
+        - name: oracle-data
+          persistentVolumeClaim:
+            claimName: oracle-pvc
+        - name: initdb
+          configMap:
+            name: oracle-initdb
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oracle                 # Spring에서 jdbc:oracle:thin:@//oracle:1521/XEPDB1 로 접속
+  namespace: book
+spec:
+  selector:
+    app: oracle
+  ports:
+    - port: 1521
+      targetPort: 1521

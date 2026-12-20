@@ -1,0 +1,5 @@
+# 도서 관리 서비스 전용 Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: book

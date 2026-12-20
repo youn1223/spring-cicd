@@ -1,0 +1,71 @@
+# 도서 관리 Spring Boot : Deployment(Pod 3개) + Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: book
+  namespace: book
+  labels:
+    app: book
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: book
+  template:
+    metadata:
+      labels:
+        app: book
+    spec:
+      containers:
+        - name: book
+          image: IMAGE_PLACEHOLDER          # ← 워크플로가 아이디/spring-cicd:커밋번호로 바꿈
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9292
+          env:
+            - name: SPRING_DATASOURCE_URL   # ← Service 이름(oracle)으로 DB 접속
+              value: jdbc:oracle:thin:@//oracle:1521/XEPDB1
+            - name: SPRING_DATASOURCE_USERNAME
+              value: sqlid
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: oracle-secret
+                  key: APP_USER_PASSWORD
+            - name: TZ
+              value: Asia/Seoul
+          startupProbe:                     # 앱이 켜질 때까지 최대 10분 기다림
+            tcpSocket:
+              port: 9292
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:                   # 도서 목록이 열려야 요청을 받음
+            httpGet:
+              path: /blist
+              port: 9292
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 2
+          livenessProbe:                    # 9292 포트가 살아 있는지 확인
+            tcpSocket:
+              port: 9292
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: book
+  namespace: book
+spec:
+  type: ClusterIP
+  selector:
+    app: book                 # ← app=book 라벨이 붙은 Pod 3개에게 요청을 나눔
+  ports:
+    - port: 9292
+      targetPort: 9292
